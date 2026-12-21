@@ -16,32 +16,32 @@ path = "src/main.rs"
 
 [dependencies]
 colored = "3.1.1"
-configparser = "3.1.0"
-eframe = { version = "0.36.1", default-features = false, features = [
+configparser = "3.3.1"
+eframe = { version = "0.36.2", default-features = false, features = [
   "glow",
   "links",
   "persistence"
 ] }
 flume = "0.12.0"
 model = { path = "../model" }
-open = "5.3.5"
+open = "5.4.5"
 parking_lot = "0.12.5"
 rfd = "0.17.2"
-rust-i18n = "4.1.0"
+rust-i18n = "4.2.4"
 semver = "1.0.28"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.150"
-steamlocate = "2.0.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+steamlocate = "2.1.1"
 sys-locale = "0.3.2"
 sysinfo = { version = "0.39.6", default-features = false, features = ["system"] }
-tokio = { version = "1.52.3", default-features = false, features = [
+tokio = { version = "1.55.0", default-features = false, features = [
   "fs",
   "rt-multi-thread"
 ] }
 zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-eframe = { version = "0.36.1", default-features = false, features = [
+eframe = { version = "0.36.2", default-features = false, features = [
   "glow",
   "links",
   "persistence",
@@ -49,14 +49,14 @@ eframe = { version = "0.36.1", default-features = false, features = [
   "x11"
 ] }
 regashii = "0.4.0"
-reqwest = { version = "0.13.1", default-features = false, features = [
+reqwest = { version = "0.13.5", default-features = false, features = [
   "gzip",
   "http2",
   "rustls"
 ] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-reqwest = { version = "0.13.1", default-features = false, features = [
+reqwest = { version = "0.13.5", default-features = false, features = [
   "gzip",
   "http2",
   "native-tls"
