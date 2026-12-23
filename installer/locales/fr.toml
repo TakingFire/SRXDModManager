@@ -96,6 +96,8 @@ btn_remove = "Tout supprimer"
 
 [settings]
 title = "Paramètres"
+language = "Language:"
+lang_automatic = "Automatic"
 btn_set_mods_folder = "Changer le dossier de plugins"
 btn_plugins_folder = "Ouvrir le dossier de plugins"
 btn_game_folder = "Ouvrir le dossier du jeu"
