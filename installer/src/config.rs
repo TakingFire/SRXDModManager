@@ -61,9 +61,17 @@ impl PopupState {
     }
 }
 
+#[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
+pub enum Locale {
+    #[default]
+    Automatic,
+    Custom(String),
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct InstallerConfig {
+    pub locale: Locale,
     pub manifest: Manifest,
 
     pub download_path: DownloadPath,
@@ -90,6 +98,7 @@ pub struct InstallerConfig {
 impl Default for InstallerConfig {
     fn default() -> Self {
         Self {
+            locale: Locale::default(),
             manifest: Manifest::default(),
             download_path: DownloadPath::default(),
 

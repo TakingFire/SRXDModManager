@@ -7,7 +7,7 @@ use eframe::egui::{
 
 use crate::{
     app::{Installer, InstallerState},
-    config::{DownloadPath, FilterBy, PopupState, SortBy},
+    config::{DownloadPath, FilterBy, Locale, PopupState, SortBy},
     modentry::{ModEntry, ModEntryRef, ModEntryState},
 };
 
@@ -75,6 +75,7 @@ impl eframe::App for Gui {
             };
 
             self.initialized = true;
+            self.installer.init();
         }
 
         self.installer.update();
@@ -918,6 +919,8 @@ impl Gui {
                 ui.label(RichText::new(t!("settings.title")).size(18.0));
                 ui.add_space(8.0);
 
+                self.draw_language_select(ui);
+
                 if ui.button(t!("settings.btn_set_mods_folder")).clicked() {
                     self.installer.config.popup_folder_select.force_enable();
                 }
@@ -1001,6 +1004,56 @@ impl Gui {
                     self.show_settings = false;
                 }
             });
+        });
+    }
+
+    fn draw_language_select(&mut self, ui: &mut Ui) {
+        let locales = phf::phf_ordered_map!(
+            "en" => ("en", "English", "TakingFire"),
+            "de" => ("de", "Deutsch", "Danicchi"),
+            // "es" => ("es", "Español", ""),
+            "fr" => ("fr", "Français", "blyenn, Raoul1808"),
+            "it" => ("it", "Italiano", "mrCabez"),
+            // "pt" => ("pt", "Português", ""),
+            // "ru" => ("ru", "русский", ""),
+            "fi" => ("fi", "Suomi", "quuqirjain"),
+            // "ja" => ("ja", "日本語", ""),
+            // "ko" => ("ko", "한국어", ""),
+            // "zh" => ("zh", "中文 (简体)", ""),
+        );
+
+        ui.horizontal(|ui| {
+            ui.label(t!("settings.language"));
+
+            let mut changed = false;
+            let _ = ComboBox::from_id_salt("ui_language")
+                .width(ui.available_width())
+                .selected_text(match &self.installer.config.locale {
+                    Locale::Automatic => t!("settings.lang_automatic"),
+                    Locale::Custom(id) => locales[id].1.into(),
+                })
+                .show_ui(ui, |ui| {
+                    changed |= ui
+                        .selectable_value(
+                            &mut self.installer.config.locale,
+                            Locale::Automatic,
+                            t!("settings.lang_automatic"),
+                        )
+                        .clicked();
+                    for locale in locales.values() {
+                        changed |= ui
+                            .selectable_value(
+                                &mut self.installer.config.locale,
+                                Locale::Custom(locale.0.into()),
+                                (locale.1, egui::Atom::grow(), RichText::new(locale.2).weak()),
+                            )
+                            .clicked();
+                    }
+                });
+
+            if changed {
+                self.installer.update_language();
+            }
         });
     }
 

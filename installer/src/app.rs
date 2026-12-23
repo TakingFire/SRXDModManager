@@ -4,7 +4,7 @@ use flume::{Receiver, Sender};
 use model::{Mod, Version};
 
 use crate::{
-    config::{DownloadPath, InstallerConfig, PopupState},
+    config::{DownloadPath, InstallerConfig, Locale, PopupState},
     modentry::{ModEntry, ModEntryRef, ModEntryState},
     patch::{self, MessageType, StatusType},
 };
@@ -71,6 +71,7 @@ impl Default for Installer {
 impl Installer {
     pub fn init(&mut self) {
         self.state = InstallerState::Init;
+        self.update_language();
         self.log.clear();
         self.log(MessageType::default(t!("status.starting")));
         self.get_directories();
@@ -287,6 +288,18 @@ impl Installer {
 
             self.force_ui_update = true;
         }
+    }
+
+    pub fn update_language(&mut self) {
+        use rust_i18n::set_locale;
+        use sys_locale::get_locale;
+
+        let locale = match &self.config.locale {
+            Locale::Automatic => &get_locale().unwrap_or_else(|| String::from("en")),
+            Locale::Custom(id) => id,
+        };
+
+        set_locale(locale);
     }
 
     pub fn get_entry_ref(&self, entry: &ModEntry) -> Option<ModEntryRef> {
