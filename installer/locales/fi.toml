@@ -96,6 +96,8 @@ btn_remove = "Poista Kaikki"
 
 [settings]
 title = "Asetukset"
+language = "Language:"
+lang_automatic = "Automatic"
 btn_set_mods_folder = "Change Plugins Folder"
 btn_plugins_folder = "Avaa Modikansio"
 btn_game_folder = "Avaa Pelikansio"
