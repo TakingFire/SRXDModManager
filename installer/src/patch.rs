@@ -185,13 +185,27 @@ pub fn get_directories(mut ctx: DirectoryList, tx: Sender<StatusType>) {
 pub fn get_patcher(ctx: DirectoryList, tx: Sender<StatusType>) {
     tokio::spawn(async move {
         let result = async || -> Result<(), MessageType> {
-            let patcher_dir = ctx.download_dir.as_ref().unwrap().join("BepInEx");
+            let download_dir = ctx.download_dir.as_ref().unwrap();
+            let mut file_missing = false;
 
-            if fs::try_exists(patcher_dir)
-                .await
-                .inspect_err(|e| eprintln!("{e}"))
-                .map_err(|_| MessageType::error(t!("error.path_locate")))?
-            {
+            let patcher_paths = [
+                download_dir.join("BepInEx"),
+                download_dir.join("winhttp.dll"),
+                download_dir.join("doorstop_config.ini"),
+            ];
+
+            for path in patcher_paths {
+                if !fs::try_exists(path)
+                    .await
+                    .inspect_err(|e| eprintln!("{e}"))
+                    .map_err(|_| MessageType::error(t!("error.path_locate")))?
+                {
+                    file_missing = true;
+                    break;
+                }
+            }
+
+            if !file_missing {
                 let _ = tx.send(StatusType::Message(MessageType::default(t!(
                     "status.patcher_found"
                 ))));
@@ -585,20 +599,22 @@ pub fn patch_game_files(ctx: PatchGameFilesContext, tx: Sender<StatusType>) {
                 "status.config_set"
             ))));
 
-            write_doorstop_config(&ctx.directories)?;
+            write_doorstop_config(&ctx.directories, true)?;
 
             write_bepinex_config(&ctx.directories, ctx.show_console).await?;
 
             #[cfg(target_os = "linux")]
             write_proton_override(&ctx.directories, &tx).await?;
 
-            let _ = tx.send(StatusType::Message(MessageType::default(t!(
-                "status.files_copy"
-            ))));
-
             rename_unity_player(&ctx.directories, &tx).await?;
 
-            copy_patch_files(&ctx.directories).await?;
+            if ctx.directories.download_dir != ctx.directories.game_dir {
+                let _ = tx.send(StatusType::Message(MessageType::default(t!(
+                    "status.files_copy"
+                ))));
+
+                copy_patch_files(&ctx.directories).await?;
+            }
 
             Ok(())
         }()
@@ -615,10 +631,15 @@ pub fn unpatch_game_files(ctx: DirectoryList, tx: Sender<StatusType>) {
                 "status.files_remove"
             ))));
 
+            let download_dir = ctx.download_dir.as_ref().unwrap();
             let game_dir = ctx.game_dir.as_ref().unwrap();
 
-            let _ = fs::remove_file(game_dir.join("doorstop_config.ini")).await;
-            let _ = fs::remove_file(game_dir.join("winhttp.dll")).await;
+            if download_dir == game_dir {
+                write_doorstop_config(&ctx, false)?;
+            } else {
+                let _ = fs::remove_file(game_dir.join("doorstop_config.ini")).await;
+                let _ = fs::remove_file(game_dir.join("winhttp.dll")).await;
+            }
 
             Ok(())
         }()
@@ -668,7 +689,7 @@ pub fn launch_game(ctx: DirectoryList, tx: Sender<StatusType>) {
     });
 }
 
-fn write_doorstop_config(ctx: &DirectoryList) -> Result<(), MessageType> {
+fn write_doorstop_config(ctx: &DirectoryList, enabled: bool) -> Result<(), MessageType> {
     let download_dir = ctx.download_dir.as_ref().unwrap();
     let config_dir = download_dir.join("doorstop_config.ini");
 
@@ -678,6 +699,8 @@ fn write_doorstop_config(ctx: &DirectoryList) -> Result<(), MessageType> {
         .load(&config_dir)
         .inspect_err(|e| eprintln!("{e}"))
         .map_err(|_| MessageType::error(t!("error.config_read")))?;
+
+    doorstop.set("General", "enabled", Some(enabled.to_string()));
 
     doorstop.set(
         "General",
