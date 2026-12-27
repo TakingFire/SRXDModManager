@@ -326,6 +326,16 @@ categories = ["Integrations"]
 dependencies = ["Raoul1808_SpinCore"]
 
 [[mods]]
+name = "More Track Filters"
+author = "TakingFire"
+description = "Adds additional track filter options"
+repository = "https://github.com/TakingFire/SRXDMoreTrackFilters"
+provider = "GitHub"
+file = "MoreTrackFilters.dll"
+categories = ["Utility"]
+dependencies = ["Raoul1808_SpinCore"]
+
+[[mods]]
 name = "More Track Speeds"
 author = "TakingFire"
 description = "Doubles the track speed limit to 120"
