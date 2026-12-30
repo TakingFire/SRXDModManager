@@ -343,3 +343,12 @@ repository = "https://github.com/TakingFire/SRXDTweaks"
 provider = "GitHub"
 file = "MoreTrackSpeeds.dll"
 categories = ["Utility"]
+
+[[mods]]
+name = "Spin Archipelago"
+author = "Raoul1808"
+description = "Archipelago integration for SRXD"
+repository = "https://github.com/Raoul1808/SpinArchipelago"
+provider = "GitHub"
+file = "SpinArchipelago.zip"
+categories = ["Integrations"]
