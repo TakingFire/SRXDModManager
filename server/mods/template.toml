@@ -352,3 +352,4 @@ repository = "https://github.com/Raoul1808/SpinArchipelago"
 provider = "GitHub"
 file = "SpinArchipelago.zip"
 categories = ["Integrations"]
+dependencies = ["Raoul1808_SpinCore"]
